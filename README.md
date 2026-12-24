@@ -1,0 +1,23 @@
+# ✦ Mailbox — مجرّة الرسائل
+A shared celestial mailbox: select your star or planet, receive public messages, and unlock constellations. This is an original, working prototype with a real Node/SQLite backend, not a localStorage-only imitation.
+## Run
+Requires Node >=22.13 (Node 24 recommended).
+```sh
+npm ci
+npm test
+npm start
+```
+Visit http://localhost:3000. Choose a planet and create your galaxy; open its shared URL in a separate browser to leave a named or anonymous message. The owner key in the original device allows deletion and restoration on a second device.
+## Moderation
+- Each sender must explicitly consent to public display. Anonymous name is not stored.
+- Owner removes a message using a private random token stored in the browser, never in the shared link. Save the recovery key privately.
+- Anyone may report an abusive, spammy, privacy-violating or other message. Reports remain private. To enable platform administration, set a long random `ADMIN_KEY` (at least 16 characters) on the server, then enter it at الإدارة. Do not put it in the repository or public URL.
+- Server stores a report snapshot for review even when a message is removed; production retention and moderation policy should be established before launch. In-memory simple rate limits are a prototype control, not complete anti-abuse protection.
+## Persistence / deployment
+Set `PORT`, `DB_PATH` (absolute path on a persistent volume), and `ADMIN_KEY`. Use Node 24 and HTTPS. SQLite is designed for one server instance; **a host that deletes its local disk will lose the messages.** No deployment is included here.
+## Astronomical and visual references
+- [ESA CESAR constellation educational guide](https://cesar.esa.int/upload/201911/10-12_yr_constellations_last.pdf) and [IAU Office of Astronomy for Education glossary](https://astro4edu.org/resources/glossary/term/39/): the Big Dipper is a prominent asterism within Ursa Major; here its seven principal visible points form the initial level (Mizar/Alcor is not counted separately). Shapes are illustrative and not measured coordinates.
+- [Galaxia Para Ti](https://github.com/VicVisjA/galaxiaparati), [Galaxy Explorer](https://github.com/zjoooooo/galaxy-explorer), [Love Universe](https://github.com/mukand-mapara/love-universe) were conceptual/visual inspirations; no source copied.
+- Uses [Three.js](https://github.com/mrdoob/three.js) (MIT). Procedural original visuals; no third-party media or music.
+## Verification
+`npm test` runs a real HTTP + SQLite integration test (including restart persistence, consent, anonymization, permission checks and private reporting) and constellation thresholds. Browser preview is not evidence of production security or scale readiness.
