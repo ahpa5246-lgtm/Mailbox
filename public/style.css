@@ -22,3 +22,38 @@
 /* Canvas2D sky, used only if WebGL is unavailable. */
 #galaxyCanvas .fallback-sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .fallback-planet[data-body=saturn]::after{content:"";position:absolute;inset:26% -35%;border:2px solid #e2b69caa;border-radius:50%;box-shadow:0 0 0 4px #e6ad8d28,0 0 0 8px #e5c1ae40;transform:rotate(-18deg);pointer-events:none}
+
+/* Reward sequence: no dialog, no strobe and no interruption of navigation. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.reward-preview{font-size:11px;padding:8px 12px;color:#e8c39f}
+.reward-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3;--reward-y:64%;--reward-duration:3.5s;color:#ffebc6}
+.immersive .reward-fx{--reward-y:50%}
+.reward-aura{position:absolute;inset:0;background:radial-gradient(ellipse at 50% var(--reward-y),#fff0bd28 0%,#ffd49516 25%,#ba7aaf05 44%,transparent 66%);opacity:0}
+.reward-ring{position:absolute;left:50%;top:var(--reward-y);width:min(64%,680px);aspect-ratio:1;border-radius:50%;border:1px solid #ffe4b2b0;box-shadow:0 0 24px #ffdf9a5c,inset 0 0 18px #ffd18b3b;opacity:0;transform:translate(-50%,-50%) scale(.12)}
+.reward-ring.second{border-style:dashed;box-shadow:none;border-color:#efd4ff78}
+.reward-rays{position:absolute;left:50%;top:var(--reward-y);width:min(80%,850px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.3);background:repeating-conic-gradient(from 2deg,#fff0c200 0deg 10deg,#ffe6b08a 10.3deg 10.6deg,transparent 11deg 29deg);mask-image:radial-gradient(transparent 0 15%,#000 25%,transparent 68%);opacity:0}
+.reward-copy{position:absolute;top:10%;left:50%;transform:translate(-50%,-12px);width:min(90%,340px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 0 16px;background:radial-gradient(ellipse,#100d19c4 0%,#100d1930 60%,transparent 75%);text-shadow:0 0 18px #ffbf6f63,0 2px 6px #000;opacity:0;direction:rtl}
+.reward-copy>span:first-child{font:10px Arial,sans-serif;letter-spacing:2px;color:#ffe5af;direction:ltr}
+.reward-copy>strong{font-size:clamp(21px,3vw,36px);font-weight:400;line-height:1.35;color:#fff0d0}
+.reward-copy>span:last-child{font-size:12px;color:#ded0de}.reward-copy svg{width:156px;height:59px;overflow:visible;filter:drop-shadow(0 0 7px #ffdda6);direction:ltr}
+.reward-fx.active .reward-aura{animation:rewardAura var(--reward-duration) ease-out both}
+.reward-fx.active .reward-ring{animation:rewardRing var(--reward-duration) ease-out both}
+.reward-fx.active .reward-ring.second{animation-delay:.23s}
+.reward-fx.active .reward-copy{animation:rewardCopy var(--reward-duration) ease-out both}
+.reward-fx.major.active .reward-rays{animation:rewardRays var(--reward-duration) ease-out both}
+.reward-fx.active .reward-copy circle{animation:rewardConstStar .7s ease-out both;animation-delay:var(--star-delay)}
+@keyframes rewardAura{0%,100%{opacity:0}15%{opacity:.95}56%{opacity:.42}}
+@keyframes rewardRing{0%{opacity:0;transform:translate(-50%,-50%) scale(.12)}14%{opacity:.85}100%{opacity:0;transform:translate(-50%,-50%) scale(1.65)}}
+@keyframes rewardRays{0%{opacity:0;transform:translate(-50%,-50%) scale(.18) rotate(-5deg)}16%{opacity:.8}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25) rotate(4deg)}}
+@keyframes rewardCopy{0%{opacity:0;transform:translate(-50%,-14px) scale(.96)}12%,72%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-5px) scale(1)}}
+@keyframes rewardConstStar{0%{opacity:.15}45%{opacity:1;filter:drop-shadow(0 0 9px #fff0ad)}100%{opacity:1}}
+.reward-fx.no-motion .reward-aura,.reward-fx.no-motion .reward-ring,.reward-fx.no-motion .reward-rays{display:none}
+.reward-fx.no-motion .reward-copy,.reward-fx.no-motion .reward-copy circle{animation:none;opacity:1;transform:translate(-50%,0)}
+.reward-fx.no-motion .reward-copy circle{transform:none}
+@media(prefers-reduced-motion:reduce){.reward-aura,.reward-ring,.reward-rays{display:none}.reward-copy,.reward-copy circle{animation:none!important;opacity:1!important}.reward-copy{transform:translate(-50%,0)}}
+@media(max-width:700px){.reward-copy{top:34%;width:85%}.immersive .reward-copy{top:8%}.reward-copy svg{width:128px;height:49px}.reward-preview{font-size:10px;padding:7px 9px}}
+/* Make room for the reward's title instead of overlapping the introduction. */
+.intro>h1,.intro>p{transition:opacity .32s ease}
+.rewarding .intro>h1,.rewarding .intro>p{opacity:.08}
+.reward-fx.major .reward-aura{background:radial-gradient(ellipse at 50% var(--reward-y),#fff0bd48 0%,#ffd49526 20%,#be88d315 39%,transparent 70%)}
+.reward-fx.major .reward-ring{border-width:1.5px;box-shadow:0 0 33px #ffdf9a78,inset 0 0 22px #ffd18b50}

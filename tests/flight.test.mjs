@@ -29,9 +29,10 @@ test('independent meteors vary in heading, duration, brightness, and sky positio
 });
 test('timing varies with quiet gaps and occasional neighbouring meteors',()=>{
  const rng=seeded(11),delays=Array.from({length:300},()=>nextMeteorDelay(rng));
- assert.ok(delays.every(x=>x>=.3&&x<=10));
- assert.ok(delays.some(x=>x<1.2)&&delays.some(x=>x>7));
- assert.ok(new Set(delays.map(x=>Math.round(x*10))).size>40);
+ assert.ok(delays.every(x=>x>=.2&&x<=4.5));
+ assert.ok(delays.some(x=>x<.6)&&delays.some(x=>x>3.5));
+ assert.ok(new Set(delays.map(x=>Math.round(x*10))).size>28);
+ assert.ok(delays.reduce((a,b)=>a+b,0)/delays.length<2.4);
 });
 test('entry, growing tail, flight and fade are continuous and finite',()=>{
  const m=createMeteor(seeded(1),1.6);

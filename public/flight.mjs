@@ -11,7 +11,7 @@ export function meteorPhase(time,start,period,duration) {
 // All spatial values are in viewport-height units. A new event is sampled
 // only when its independently chosen delay expires, not on every frame.
 export function nextMeteorDelay(random=Math.random) {
- return random()<.12?.3+random()*.7:2.4+Math.pow(random(),1.15)*7.6;
+ return random()<.22?.2+random()*.45:.75+Math.pow(random(),1.3)*3.75;
 }
 export function createMeteor(random=Math.random, aspect=1) {
  const side=Math.floor(random()*4),edge=.62+random()*.32,cross=(random()*2-1)*.78;
