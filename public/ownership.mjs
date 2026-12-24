@@ -19,3 +19,13 @@ export async function findOwnedGalaxy(storage,verify){
  for(const {id,token} of ownedCandidates(storage)){if(await verify(id,token))return id}
  return null;
 }
+
+// Open owned galaxies deliberately, but keep their public share URLs intact for visitors.
+// Canonicalize only after the server has authenticated the current owner.
+export function ownerLandingAction(href,isOwner,isInitialReload){
+ if(!isOwner)return null;
+ const url=new URL(href);
+ if(!url.searchParams.has('g'))return null;
+ url.searchParams.delete('g');
+ return {url:url.href,navigate:!!isInitialReload};
+}

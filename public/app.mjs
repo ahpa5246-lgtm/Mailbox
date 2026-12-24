@@ -1,9 +1,10 @@
 import {Galaxy} from './galaxy.mjs';
 import {progressFor,CONSTELLATIONS} from './constellations.mjs';
 import {rewardFor,rewardDuration} from './reward.mjs';
-import {findOwnedGalaxy,rememberOwnedGalaxy} from './ownership.mjs';
+import {findOwnedGalaxy,rememberOwnedGalaxy,ownerLandingAction} from './ownership.mjs';
 const $=id=>document.getElementById(id);
 const id=new URLSearchParams(location.search).get('g');
+const initialReload=performance.getEntriesByType('navigation')[0]?.type==='reload';
 const storage=()=>{try{return localStorage}catch{return null}};
 const getOwner=()=>{try{return storage()?.getItem('mailbox-owner-'+id)||''}catch{return ''}};
 let ownerToken=getOwner(),data=null,body='gold',reportId=null,adminToken='';
@@ -35,8 +36,14 @@ function renderMessages(msgs,real=false){const p=progressFor(msgs.length);render
 async function refresh(){
  const serial=++refreshSerial,next=await api('/api/galaxies/'+id,'GET',undefined,ownerToken);
  if(serial!==refreshSerial)return;
+ if(next.isOwner&&ownerToken){
+  rememberOwnedGalaxy(storage(),id,ownerToken);
+  const landing=ownerLandingAction(location.href,true,!data&&initialReload);
+  if(landing?.navigate){location.replace(landing.url);return}
+  if(landing)history.replaceState(history.state,'',landing.url);
+ }
  const changed=!data||next.isOwner!==data.isOwner||next.messages.length!==data.messages.length||next.messages.some((m,i)=>m.id!==data.messages[i]?.id);
- const reward=rewardFor(knownMessages,next.messages);knownMessages=next.messages;rememberMessages(next.messages);data=next;if(data.isOwner&&ownerToken)rememberOwnedGalaxy(storage(),id,ownerToken);
+ const reward=rewardFor(knownMessages,next.messages);knownMessages=next.messages;rememberMessages(next.messages);data=next;
  $('galaxyTitle').textContent=data.name;$('subtitle').textContent='مجرة من الكلمات، تنمو مع كل من يترك لك أثرًا.';$('mainAction').textContent='أرسل نجمة ✦';$('mainAction').onclick=()=>{$('sendError').textContent='';$('sendDialog').showModal()};$('share').hidden=false;$('ownerLink').hidden=false;$('sceneCaption').textContent='اسحب لتدور حول المجرة. كل رسالة تضيف نجومًا.';$('liveBadge').hidden=false;$('liveBadge').textContent=data.isOwner?'OWNER':'PUBLIC';if(gal.kind!==data.body)gal.makeBody(data.body);if(changed)renderMessages(data.messages,true);if(reward)showReward(reward);
 }
 let polling=false;

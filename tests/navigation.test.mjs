@@ -23,3 +23,13 @@ test('atlas toggle lives in its own panel and unused controls are absent',()=>{
  assert.match(html,/id="myGalaxy"[^>]*>[\s\S]*?مجرتي/);
  assert.doesNotMatch(html,/id="diveMode"|id="quiet"|إيقاف الحركة|الغوص في المجرة/);
 });
+
+test('owned view keeps the homepage URL for refresh, but shared links remain direct',async()=>{
+ const {ownerLandingAction}=await import('../public/ownership.mjs');
+ const shared='https://mailbox.example/?g=aaaaaaaaaaaa&revision=6';
+ assert.equal(ownerLandingAction(shared,false,true),null);
+ assert.equal(ownerLandingAction(shared,false,false),null);
+ assert.deepEqual(ownerLandingAction(shared,true,false),{url:'https://mailbox.example/?revision=6',navigate:false});
+ assert.deepEqual(ownerLandingAction(shared,true,true),{url:'https://mailbox.example/?revision=6',navigate:true});
+ assert.equal(ownerLandingAction('https://mailbox.example/',true,true),null);
+});
