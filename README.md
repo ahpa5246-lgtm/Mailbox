@@ -23,10 +23,12 @@ Set `PORT`, `DB_PATH` (absolute path on a persistent volume), and `ADMIN_KEY`. U
 `npm test` runs a real HTTP + SQLite integration test (including restart persistence, consent, anonymization, permission checks and private reporting) and constellation thresholds. Browser preview is not evidence of production security or scale readiness.
 
 ### Immersive view and deployment
-- Hide or reveal the atlas without losing messages; enter the immersive galaxy, drag to orbit, scroll/pinch to zoom, Shift-drag or use arrows while the canvas is focused to pan. Reset restores the default camera.
-- Faint stellar background and intermittent meteors are decorative; pause/reduced motion disables meteors.
+- Hide or reveal the atlas using its own collapsible side rail; drag to orbit, scroll/pinch to zoom, Shift-drag or use arrows while the canvas is focused to pan. Reset restores the default camera.
+- Faint stellar background and intermittent meteors are decorative; the browser's reduced-motion preference disables meteors.
 - For Sites/Cloudflare deployments the Worker implements the same API using a durable D1 binding called DB and the SQL migrations in `drizzle/`. Configure the private ADMIN_KEY in hosted environment variables, never in source. Build with `npm ci && node scripts/build-worker.mjs`. The Node/SQLite local server remains supported.
 
 Meteor events sample independent spawn delays, sky positions, directions, depth, brightness, colors, trail lengths and lifetimes. Trails are tapered, fade smoothly, and retain their world-space direction while the camera moves. The fallback renderer draws the same star field and timed meteors using Canvas 2D if WebGL is unavailable.
 
 Each actual newly observed message triggers a short starlight reward; crossing a constellation boundary triggers a longer unlock sequence with its named star pattern. The visible galaxy refreshes every ten seconds while the tab is active and on return from a hidden tab. Repeated polls and deletions do not trigger rewards. The public homepage opens an empty galaxy of decorative stars. Message counts and rewards begin only when real messages arrive.
+
+The colored My Galaxy button opens the most recently verified owned galaxy remembered on the current browser. It supports legacy saved keys, verifies ownership server-side, and opens the creation form if no owned galaxy is known. Owner credentials never appear in the share URL.

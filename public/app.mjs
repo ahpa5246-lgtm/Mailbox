@@ -1,13 +1,15 @@
 import {Galaxy} from './galaxy.mjs';
 import {progressFor,CONSTELLATIONS} from './constellations.mjs';
 import {rewardFor,rewardDuration} from './reward.mjs';
+import {findOwnedGalaxy,rememberOwnedGalaxy} from './ownership.mjs';
 const $=id=>document.getElementById(id);
 const id=new URLSearchParams(location.search).get('g');
-const getOwner=()=>{try{return localStorage.getItem('mailbox-owner-'+id)||''}catch{return ''}};
+const storage=()=>{try{return localStorage}catch{return null}};
+const getOwner=()=>{try{return storage()?.getItem('mailbox-owner-'+id)||''}catch{return ''}};
 let ownerToken=getOwner(),data=null,body='gold',reportId=null,adminToken='';
 const gal=new Galaxy($('galaxyCanvas'),$('orbitLabels'));
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2800)}
-async function api(path,method='GET',value,token=''){const r=await fetch(path,{method,headers:{...(value?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},...(value?{body:JSON.stringify(value)}:{})});const j=await r.json();if(!r.ok)throw Error(j.error||'تعذر إتمام العملية');return j}
+async function api(path,method='GET',value,token=''){const r=await fetch(path,{method,headers:{...(value?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},...(value?{body:JSON.stringify(value)}:{})});const j=await r.json();if(!r.ok)throw Object.assign(Error(j.error||'تعذر إتمام العملية'),{status:r.status});return j}
 function node(tag,txt,cl){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cl)e.className=cl;return e}
 function svg(tag,attrs){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e}
 function renderConst(p){$('count').textContent=p.count;$('dust').textContent=p.decorativeStars;$('levels').textContent=p.completed.length;$('completed').replaceChildren();for(const c of p.completed)$('completed').append(node('span','✦ '+c.name,'badge'));if(!p.completed.length)$('completed').append(node('span','تظهر هنا عند اكتمال أول مجموعة.','empty'));const c=p.current||{...CONSTELLATIONS.at(-1),filled:CONSTELLATIONS.at(-1).stars.length,total:CONSTELLATIONS.at(-1).stars.length,index:CONSTELLATIONS.length-1};$('constTitle').textContent=p.current?c.name:'أطلس مكتمل';$('constEn').textContent=p.current?c.en.toUpperCase():'KEEP EXPLORING';$('constIndex').textContent=String(c.index+1).padStart(2,'0');$('constCount').textContent=c.filled+' / '+c.total;$('constMeaning').textContent=p.current?c.meaning:'تستمر مجرتك بالنمو مع كل رسالة.';$('bar').max=c.total;$('bar').value=c.filled;const map=$('constMap');map.replaceChildren();const xy=c.points.map(([x,y])=>[22+x*255,14+y*112]);for(const [a,b] of c.lines){map.append(svg('line',{x1:xy[a][0],y1:xy[a][1],x2:xy[b][0],y2:xy[b][1],stroke:a<c.filled&&b<c.filled?'#ffdfaa':'#66516e','stroke-width':a<c.filled&&b<c.filled?2:1,'stroke-dasharray':a<c.filled&&b<c.filled?'':'4 5'}))}xy.forEach(([x,y],i)=>{const live=i<c.filled,mapStar=svg('g',{});mapStar.append(svg('circle',{cx:x,cy:y,r:live?5:3.2,fill:live?'#ffdfab':'#64516f',stroke:live?'#fff5e1':'#856e90','stroke-width':1}));const title=svg('title',{});title.textContent=c.stars[i];mapStar.append(title);map.append(mapStar)})}
@@ -34,7 +36,7 @@ async function refresh(){
  const serial=++refreshSerial,next=await api('/api/galaxies/'+id,'GET',undefined,ownerToken);
  if(serial!==refreshSerial)return;
  const changed=!data||next.isOwner!==data.isOwner||next.messages.length!==data.messages.length||next.messages.some((m,i)=>m.id!==data.messages[i]?.id);
- const reward=rewardFor(knownMessages,next.messages);knownMessages=next.messages;rememberMessages(next.messages);data=next;
+ const reward=rewardFor(knownMessages,next.messages);knownMessages=next.messages;rememberMessages(next.messages);data=next;if(data.isOwner&&ownerToken)rememberOwnedGalaxy(storage(),id,ownerToken);
  $('galaxyTitle').textContent=data.name;$('subtitle').textContent='مجرة من الكلمات، تنمو مع كل من يترك لك أثرًا.';$('mainAction').textContent='أرسل نجمة ✦';$('mainAction').onclick=()=>{$('sendError').textContent='';$('sendDialog').showModal()};$('share').hidden=false;$('ownerLink').hidden=false;$('sceneCaption').textContent='اسحب لتدور حول المجرة. كل رسالة تضيف نجومًا.';$('liveBadge').hidden=false;$('liveBadge').textContent=data.isOwner?'OWNER':'PUBLIC';if(gal.kind!==data.body)gal.makeBody(data.body);if(changed)renderMessages(data.messages,true);if(reward)showReward(reward);
 }
 let polling=false;
@@ -43,7 +45,7 @@ async function pollMessages(){if(!id||document.hidden||polling)return;polling=tr
 $('createTop').onclick=()=>{$('createError').textContent='';$('createDialog').showModal()};$('mainAction').onclick=$('createTop').onclick;
 for(const b of document.querySelectorAll('[data-body]'))b.onclick=()=>{body=b.dataset.body;document.querySelectorAll('[data-body]').forEach(x=>x.classList.toggle('chosen',x===b))};
 for(const close of document.querySelectorAll('[data-close]'))close.onclick=()=>close.closest('dialog').close();
-$('createForm').onsubmit=async e=>{e.preventDefault();try{const g=await api('/api/galaxies','POST',{name:$('galaxyName').value,body});try{localStorage.setItem('mailbox-owner-'+g.id,g.ownerToken)}catch{alert('احتفظ بهذا المفتاح للإدارة: '+g.ownerToken)}location.href='/?g='+encodeURIComponent(g.id)}catch(err){$('createError').textContent=err.message}};
+$('createForm').onsubmit=async e=>{e.preventDefault();try{const g=await api('/api/galaxies','POST',{name:$('galaxyName').value,body});if(!rememberOwnedGalaxy(storage(),g.id,g.ownerToken))alert('احتفظ بهذا المفتاح للإدارة: '+g.ownerToken);location.href='/?g='+encodeURIComponent(g.id)}catch(err){$('createError').textContent=err.message}};
 $('anonymous').onchange=()=>{$('nameLabel').hidden=$('anonymous').checked;$('senderName').required=!$('anonymous').checked;if($('anonymous').checked)$('senderName').value=''};
 $('sendForm').onsubmit=async e=>{e.preventDefault();try{await api('/api/galaxies/'+id+'/messages','POST',{text:$('messageText').value,name:$('senderName').value,anonymous:$('anonymous').checked,publicConsent:$('publicConsent').checked});$('sendForm').reset();$('anonymous').onchange();$('sendDialog').close();await refresh();toast('وصلت نجمتك ✦')}catch(err){$('sendError').textContent=err.message}};
 $('reportForm').onsubmit=async e=>{e.preventDefault();try{await api('/api/galaxies/'+id+'/messages/'+reportId+'/report','POST',{reason:$('reason').value});$('reportDialog').close();toast('وصل البلاغ إلى الإدارة.')}catch(err){$('reportError').textContent=err.message}};
@@ -51,15 +53,26 @@ async function copy(text){try{await navigator.clipboard.writeText(text);toast('�
 $('share').onclick=()=>copy(location.origin+'/?g='+encodeURIComponent(id));
 $('ownerLink').onclick=()=>{$('ownerKey').value=data?.isOwner?ownerToken:'';$('ownerError').textContent='';$('recoveryDialog').showModal()};
 $('copyKey').onclick=()=>{if($('ownerKey').value)copy($('ownerKey').value)};
-$('recoveryForm').onsubmit=async e=>{e.preventDefault();try{let t=$('ownerKey').value.trim(),g=await api('/api/galaxies/'+id,'GET',undefined,t);if(!g.isOwner)throw Error('هذا المفتاح غير صالح لهذه المجرة.');ownerToken=t;try{localStorage.setItem('mailbox-owner-'+id,t)}catch{}$('recoveryDialog').close();await refresh();toast('تم استرداد الإدارة.')}catch(err){$('ownerError').textContent=err.message}};
+$('recoveryForm').onsubmit=async e=>{e.preventDefault();try{let t=$('ownerKey').value.trim(),g=await api('/api/galaxies/'+id,'GET',undefined,t);if(!g.isOwner)throw Error('هذا المفتاح غير صالح لهذه المجرة.');ownerToken=t;rememberOwnedGalaxy(storage(),id,t);$('recoveryDialog').close();await refresh();toast('تم استرداد الإدارة.')}catch(err){$('ownerError').textContent=err.message}};
 $('adminLink').onclick=()=>{$('adminKey').value='';$('reports').replaceChildren();$('adminDialog').showModal()};
 async function loadReports(){const res=await api('/api/admin/reports','GET',undefined,adminToken);$('reports').replaceChildren();if(!res.reports.length)$('reports').append(node('p','لا توجد بلاغات.','empty'));for(const r of res.reports){const card=node('article',null,'report-row');card.append(node('b',r.reason+' · '+r.status),node('p',r.snapshot.text),node('p',r.snapshot.name||'مجهول'));if(r.status==='open'){for(const [action,label] of [['dismiss','رفض البلاغ'],['remove','إزالة الرسالة']]){const b=node('button',label,action==='remove'?'ghost danger':'ghost');b.onclick=async()=>{try{await api('/api/admin/reports/'+r.id,'POST',{action},adminToken);await loadReports();if(id)await refresh()}catch(e){toast(e.message)}};card.append(b)}}$('reports').append(card)}}
 $('adminForm').onsubmit=async e=>{e.preventDefault();adminToken=$('adminKey').value;$('adminError').textContent='';try{await loadReports();$('adminKey').value=''}catch(err){$('adminError').textContent=err.message;adminToken=''}};
-$('quiet').onclick=()=>{gal.paused=!gal.paused;$('rewardFx').classList.toggle('no-motion',gal.paused);$('quiet').textContent=gal.paused?'▶ تشغيل الحركة':'⏸ إيقاف الحركة'};$('quiet').textContent=gal.paused?'▶ تشغيل الحركة':'⏸ إيقاف الحركة';$('zoomIn').onclick=()=>gal.zoom(.89);$('zoomOut').onclick=()=>gal.zoom(1.12);$('resetView').onclick=()=>gal.reset();
+$('zoomIn').onclick=()=>gal.zoom(.89);$('zoomOut').onclick=()=>gal.zoom(1.12);$('resetView').onclick=()=>gal.reset();
 
-const atlas=$('starAtlas'),experience=$('experience'),atlasToggle=$('atlasToggle'),dive=$('diveMode');
-function setAtlas(open){atlas.hidden=!open;experience.classList.toggle('atlas-hidden',!open);atlasToggle.setAttribute('aria-expanded',String(open));atlasToggle.textContent=open?'✦ إخفاء الأطلس':'✦ إظهار الأطلس'}
-atlasToggle.onclick=()=>setAtlas(atlas.hidden);
-dive.onclick=()=>{const active=dive.getAttribute('aria-pressed')!=='true';dive.setAttribute('aria-pressed',String(active));dive.textContent=active?'⤡ العودة إلى العرض':'⤢ الغوص في المجرة';experience.classList.toggle('immersive',active);gal.immersive=active;if(active){setAtlas(false);gal.zoom(.67)}else gal.reset()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dive.getAttribute('aria-pressed')==='true'&&!document.querySelector('dialog[open]'))dive.click()});
+const atlas=$('starAtlas'),atlasContent=$('atlasContent'),experience=$('experience'),atlasToggle=$('atlasToggle');
+function setAtlas(open){
+ atlasContent.hidden=!open;atlas.classList.toggle('collapsed',!open);experience.classList.toggle('atlas-hidden',!open);
+ atlasToggle.setAttribute('aria-expanded',String(open));atlasToggle.setAttribute('aria-label',open?'إخفاء الأطلس':'إظهار الأطلس');
+ atlasToggle.querySelector('.atlas-chevron').textContent=open?'»':'«';$('atlasToggleText').textContent=open?'إخفاء الأطلس':'الأطلس';
+}
+atlasToggle.onclick=()=>setAtlas(atlasContent.hidden);
+$('myGalaxy').onclick=async()=>{
+ const button=$('myGalaxy');button.disabled=true;
+ try{
+  if(id&&data?.isOwner){rememberOwnedGalaxy(storage(),id,ownerToken);return}
+  const own=await findOwnedGalaxy(storage(),async(g,key)=>{try{return (await api('/api/galaxies/'+g,'GET',undefined,key)).isOwner===true}catch(e){if(e.status===404)return false;throw e}});
+  if(own){location.href='/?g='+encodeURIComponent(own);return}
+  $('createTop').click();
+ }catch(e){toast('تعذّر فتح مجرتك، حاولي مجددًا.')}finally{button.disabled=false}
+};
 if(id){refresh().catch(err=>{$('galaxyTitle').textContent='لم نجد هذه المجرة';$('subtitle').textContent=err.message;renderMessages([])});setInterval(pollMessages,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollMessages()})}else{renderMessages([],false);gal.makeBody('saturn')}
