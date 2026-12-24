@@ -66,3 +66,23 @@
 .rewarding .intro>h1,.rewarding .intro>p{opacity:.08}
 .reward-fx.major .reward-aura{background:radial-gradient(ellipse at 50% var(--reward-y),#fff0bd48 0%,#ffd49526 20%,#be88d315 39%,transparent 70%)}
 .reward-fx.major .reward-ring{border-width:1.5px;box-shadow:0 0 33px #ffdf9a78,inset 0 0 22px #ffd18b50}
+
+/* Private saved galaxies. A compact shortcut keeps the scene uncluttered. */
+.friends-open{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.friends-icon{color:#d6baff;font-size:18px;line-height:1;text-shadow:0 0 12px #d5a9f7}
+.hero-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.save-friend[aria-pressed="true"]{color:#ffe1af;border-color:#edd0a650;background:#e2b3700e}
+#friendsDialog{position:relative;padding:28px;width:min(440px,calc(100vw - 28px));max-height:80vh;overflow-y:auto}
+#friendsDialog .friends-note{color:#bfb1cc;font-size:13px;line-height:1.8;margin-bottom:22px}
+#friendsList{display:grid;gap:9px}
+.friend-row{display:flex;align-items:center;overflow:hidden;border:1px solid #e3cdf31c;border-radius:9px;background:#c9a6ee09;transition:border-color .15s}
+.friend-row:hover{border-color:#e5c0ff56}
+.friend-link{color:#f9e9ef;text-decoration:none;flex:1;min-width:0;display:flex;align-items:center;gap:13px;padding:12px}
+.friend-row .orb{width:34px;height:34px;flex:none;margin:0}
+.friend-name{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}
+.friend-arrow{color:#dcc1f3;font-size:18px}
+.friend-remove{border:0;background:transparent;color:#b29abf;font-size:20px;padding:10px 12px;align-self:stretch}
+.friend-remove:hover{color:#ffc0ba;background:#d16a7117}
+.friends-empty{padding:16px;border:1px dashed #b6a1c73a;border-radius:8px}
+@media(max-width:700px){.header-right .friends-open{padding:7px 9px;min-height:36px}.friends-label{display:none}.friends-icon{font-size:21px}}
+@media(max-width:360px){.brand{letter-spacing:.4px}.header-right .friends-open{padding:6px}.header-right .my-galaxy{padding:8px 6px}}

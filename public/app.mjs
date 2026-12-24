@@ -1,6 +1,7 @@
 import {Galaxy} from './galaxy.mjs';
 import {progressFor,CONSTELLATIONS} from './constellations.mjs';
 import {rewardFor,rewardDuration} from './reward.mjs';
+import {listFriends,saveFriend,removeFriend,friendURL} from './friends.mjs';
 import {findOwnedGalaxy,rememberOwnedGalaxy,ownerLandingAction} from './ownership.mjs';
 const $=id=>document.getElementById(id);
 const id=new URLSearchParams(location.search).get('g');
@@ -44,6 +45,7 @@ async function refresh(){
  }
  const changed=!data||next.isOwner!==data.isOwner||next.messages.length!==data.messages.length||next.messages.some((m,i)=>m.id!==data.messages[i]?.id);
  const reward=rewardFor(knownMessages,next.messages);knownMessages=next.messages;rememberMessages(next.messages);data=next;
+ updateFriendButton();
  $('galaxyTitle').textContent=data.name;$('subtitle').textContent='مجرة من الكلمات، تنمو مع كل من يترك لك أثرًا.';$('mainAction').textContent='أرسل نجمة ✦';$('mainAction').onclick=()=>{$('sendError').textContent='';$('sendDialog').showModal()};$('share').hidden=false;$('ownerLink').hidden=false;$('sceneCaption').textContent='اسحب لتدور حول المجرة. كل رسالة تضيف نجومًا.';$('liveBadge').hidden=false;$('liveBadge').textContent=data.isOwner?'OWNER':'PUBLIC';if(gal.kind!==data.body)gal.makeBody(data.body);if(changed)renderMessages(data.messages,true);if(reward)showReward(reward);
 }
 let polling=false;
@@ -73,6 +75,35 @@ function setAtlas(open){
  atlasToggle.querySelector('.atlas-chevron').textContent=open?'»':'«';$('atlasToggleText').textContent=open?'إخفاء الأطلس':'الأطلس';
 }
 atlasToggle.onclick=()=>setAtlas(atlasContent.hidden);
+function updateFriendButton(){
+ const button=$('saveFriend'),available=!!id&&!!data&&!data.isOwner;
+ button.hidden=!available;
+ const saved=available&&listFriends(storage()).some(g=>g.id===id);
+ button.setAttribute('aria-pressed',String(saved));
+ button.textContent=saved?'✦ مجرة محفوظة':'✧ حفظ المجرة';
+}
+function renderFriends(){
+ const wrap=$('friendsList'),friends=listFriends(storage());
+ wrap.replaceChildren();
+ if(!friends.length){wrap.append(node('p','افتحي مجرة صديقة واضغطي «حفظ المجرة» لتظهر هنا.','empty friends-empty'));return}
+ for(const f of friends){
+  const row=node('div',null,'friend-row'),link=node('a',null,'friend-link');
+  link.href=friendURL(f.id);
+  const planet=node('span',null,'orb '+f.body);planet.setAttribute('aria-hidden','true');
+  link.append(planet,node('span',f.name,'friend-name'),node('span','←','friend-arrow'));
+  const del=node('button','×','friend-remove');del.setAttribute('aria-label','إزالة '+f.name+' من المحفوظات');
+  del.onclick=()=>{if(removeFriend(storage(),f.id)){renderFriends();updateFriendButton();toast('أزيلت المجرة من المحفوظات')}else toast('تعذّر تعديل المحفوظات')};
+  row.append(link,del);wrap.append(row);
+ }
+}
+$('friendsOpen').onclick=()=>{renderFriends();$('friendsDialog').showModal()};
+$('saveFriend').onclick=()=>{
+ if(!id||!data||data.isOwner)return;
+ if(listFriends(storage()).some(g=>g.id===id)){$('friendsOpen').click();return}
+ if(saveFriend(storage(),{id,name:data.name,body:data.body})){updateFriendButton();toast('حُفظت المجرة في الأصدقاء ✦')}
+ else toast('تعذّر حفظ المجرة. تحققي من مساحة المتصفح.');
+};
+window.addEventListener('storage',()=>{updateFriendButton();if($('friendsDialog').open)renderFriends()});
 $('myGalaxy').onclick=async()=>{
  const button=$('myGalaxy');button.disabled=true;
  try{
