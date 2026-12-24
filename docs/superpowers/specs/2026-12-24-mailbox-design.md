@@ -1,0 +1,7 @@
+# Mailbox — a galaxy of messages
+A public, event-independent personal galaxy inspired by the message mechanic of Love Universe, the orbiting text of Galaxia Para Ti, and the rendering quality of Galaxy Explorer. Original implementation; no reference-project code or copyrighted music.
+- Owners create a galaxy and select a central celestial body; a shareable URL lets visitors read visible messages and send their own, anonymously or with a display name. Explicit public consent before sending.
+- Each visible message contributes ten decorative particles and one principal star. Constellations unlock after their principal-star counts are reached; first the seven prominent Big Dipper stars, not all of Ursa Major. Each shape is illustrative, not an astronomical simulation.
+- Public messages stay legible without clicking. The galaxy enlarges with messages; a readable list is available. Reduced motion and mobile layout.
+- Owner can delete any message in their galaxy via secret capability; public share URL never contains owner token. Reporting creates private moderation queue with reason, protected by deployment-admin secret; admin can dismiss or remove. No public identities for anonymous messages. No unsolicited notifications.
+- Persist galaxies, messages, reports in SQLite. Validate inputs, avoid rendering HTML, bound payloads, basic rate limits. Public deployment needs durable storage, admin secret and production review.
