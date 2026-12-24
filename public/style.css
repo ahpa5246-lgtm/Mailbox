@@ -18,3 +18,7 @@
  .view-actions .ghost{font-size:10px;padding:7px 9px}
  #experience.immersive .hero{height:calc(100svh - 62px)}
 }
+
+/* Canvas2D sky, used only if WebGL is unavailable. */
+#galaxyCanvas .fallback-sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fallback-planet[data-body=saturn]::after{content:"";position:absolute;inset:26% -35%;border:2px solid #e2b69caa;border-radius:50%;box-shadow:0 0 0 4px #e6ad8d28,0 0 0 8px #e5c1ae40;transform:rotate(-18deg);pointer-events:none}

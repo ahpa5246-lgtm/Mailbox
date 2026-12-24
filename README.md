@@ -26,3 +26,5 @@ Set `PORT`, `DB_PATH` (absolute path on a persistent volume), and `ADMIN_KEY`. U
 - Hide or reveal the atlas without losing messages; enter the immersive galaxy, drag to orbit, scroll/pinch to zoom, Shift-drag or use arrows while the canvas is focused to pan. Reset restores the default camera.
 - Faint stellar background and intermittent meteors are decorative; pause/reduced motion disables meteors.
 - For Sites/Cloudflare deployments the Worker implements the same API using a durable D1 binding called DB and the SQL migrations in `drizzle/`. Configure the private ADMIN_KEY in hosted environment variables, never in source. Build with `npm ci && node scripts/build-worker.mjs`. The Node/SQLite local server remains supported.
+
+Meteor events sample independent spawn delays, sky positions, directions, depth, brightness, colors, trail lengths and lifetimes. Trails are tapered, fade smoothly, and retain their world-space direction while the camera moves. The fallback renderer draws the same star field and timed meteors using Canvas 2D if WebGL is unavailable.
