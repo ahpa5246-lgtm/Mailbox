@@ -21,3 +21,8 @@ Set `PORT`, `DB_PATH` (absolute path on a persistent volume), and `ADMIN_KEY`. U
 - Uses [Three.js](https://github.com/mrdoob/three.js) (MIT). Procedural original visuals; no third-party media or music.
 ## Verification
 `npm test` runs a real HTTP + SQLite integration test (including restart persistence, consent, anonymization, permission checks and private reporting) and constellation thresholds. Browser preview is not evidence of production security or scale readiness.
+
+### Immersive view and deployment
+- Hide or reveal the atlas without losing messages; enter the immersive galaxy, drag to orbit, scroll/pinch to zoom, Shift-drag or use arrows while the canvas is focused to pan. Reset restores the default camera.
+- Faint stellar background and intermittent meteors are decorative; pause/reduced motion disables meteors.
+- For Sites/Cloudflare deployments the Worker implements the same API using a durable D1 binding called DB and the SQL migrations in `drizzle/`. Configure the private ADMIN_KEY in hosted environment variables, never in source. Build with `npm ci && node scripts/build-worker.mjs`. The Node/SQLite local server remains supported.
